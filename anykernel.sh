@@ -23,8 +23,8 @@ RAMDISK_COMPRESSION=auto;
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh;
 
-# import inject functions
-. tools/inject.sh;
+# import target-library scanners
+. tools/libscan.sh;
 
 # boot install
 split_boot;
@@ -32,17 +32,8 @@ split_boot;
 # reserve pages for LZ4 decompression; 32 is friendlier to low-memory devices
 patch_cmdline "erofs.reserved_pages" "erofs.reserved_pages=32";
 
-ui_print " " "Analyzing libgui.so for Surface::queueBuffer...";
-if [ -f "/system/lib64/libgui.so" ]; then
-    QUEUEBUF_OFFSET=$(analyze_libgui "/system/lib64/libgui.so" 2>/dev/null)
-    if [ $? -eq 0 ] && [ -n "$QUEUEBUF_OFFSET" ]; then
-        ui_print " " "queueBuffer offset: $QUEUEBUF_OFFSET";
-        patch_cmdline "queuebuf_addr" "queuebuf_addr=$QUEUEBUF_OFFSET";
-    else
-        ui_print " " "Failed to analyze libgui.so, disabling queuebuf_mon";
-        patch_cmdline "queuebuf_addr" "queuebuf_addr=0";
-    fi;
-fi;
+# resolve target-library parameters for the kernel monitors
+libgui_queuebuf_cmdline;
 
 # patch dtb if using retrofit dynamic partitions
 grep -q "logical" /vendor/etc/fstab.qcom;
