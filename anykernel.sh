@@ -34,6 +34,7 @@ patch_cmdline "erofs.reserved_pages" "erofs.reserved_pages=32";
 
 # resolve target-library parameters for the kernel monitors
 libgui_queuebuf_cmdline;
+libinputflinger_focus_cmdline;
 
 # patch dtb if using retrofit dynamic partitions
 grep -q "logical" /vendor/etc/fstab.qcom;

@@ -6,3 +6,4 @@
 
 . "$AKHOME/tools/libscan/common.sh"
 . "$AKHOME/tools/libscan/libgui.sh"
+. "$AKHOME/tools/libscan/libinputflinger.sh"
