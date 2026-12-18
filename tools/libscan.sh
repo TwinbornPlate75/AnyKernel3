@@ -7,3 +7,4 @@
 . "$AKHOME/tools/libscan/common.sh"
 . "$AKHOME/tools/libscan/libgui.sh"
 . "$AKHOME/tools/libscan/libinputflinger.sh"
+. "$AKHOME/tools/libscan/frame_mon.sh"

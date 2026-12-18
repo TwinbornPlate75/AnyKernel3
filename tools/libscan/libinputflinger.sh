@@ -1,8 +1,9 @@
-# libinputflinger.so scanner: focused-window owner tracking for focus_mon.
+# libinputflinger.so scanner: focused-window owner tracking for frame_mon.
 #
 # The input dispatcher / FocusResolver instruction layout moves with the
 # compiler, so a version table is not enough.  Match the AArch64 opcodes in
-# the installed library instead and emit the kernel's focus_cfg.
+# the installed library instead and emit the focus fields used by
+# frame_mon_cfg=.
 #
 # Two hook shapes are recognised:
 #   * Android 11: onFocusChangedLocked(old, new); the new handle is the second
@@ -106,7 +107,8 @@ END {
 }
 '
 
-# Prints focus_cfg=mode,set_addr,set_reg,lost_addr,ic_off,ic_kind,pid_off,uid_off
+# Prints mode,set_addr,set_reg,lost_addr,ic_off,ic_kind,ic_mask,display_id,
+# pid_off,uid_off for frame_mon_cfg=.
 # The kernel derives the fixed mode-2 gaps (new/display offsets, mask) and the
 # mode-1 indirect form; keeping only variable fields saves cmdline space in the
 # 512-byte v0 boot header.
@@ -198,26 +200,8 @@ libinputflinger_focus_cfg() {
         fi
     fi
 
-    printf "focus_cfg=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n" \
+    printf "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n" \
         "$mode" "$set_addr" "$set_reg" "$lost_addr" "$ic_off" "$ic_kind" \
         "$ic_mask" "$display_id" "$pid_off" "$uid_off"
     return 0
-}
-
-libinputflinger_focus_cmdline() {
-    ui_print " " "Analyzing libinputflinger.so for focus_mon...";
-
-    if [ -f /system/lib64/libinputflinger.so ]; then
-        local cfg
-        cfg=$(libinputflinger_focus_cfg /system/lib64/libinputflinger.so 2>/dev/null)
-        if [ $? -eq 0 ] && [ -n "$cfg" ]; then
-            ui_print " " "$cfg";
-            patch_cmdline "focus_cfg" "$cfg";
-            libscan_cmdline_warn_if_long;
-            return 0;
-        fi
-        ui_print " " "Failed to match libinputflinger.so, disabling focus_mon";
-    fi
-    patch_cmdline "focus_cfg" "focus_cfg=0";
-    libscan_cmdline_warn_if_long;
 }

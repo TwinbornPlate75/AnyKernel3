@@ -1,4 +1,4 @@
-# libgui.so scanner: Surface::queueBuffer offset for queuebuf_mon.
+# libgui.so scanner: Surface::queueBuffer offset for frame_mon.
 #
 # queueBuffer has two manglings across Android versions (with/without the
 # SurfaceQueueBufferOutput out-param); whichever exists is used.  The offset is
@@ -23,7 +23,7 @@ libgui_find_queuebuf_symbol() {
     return 0
 }
 
-# Prints the queueBuffer file offset as 0x...
+# Prints the queueBuffer file offset in decimal.
 libgui_queuebuf_offset() {
     if [ $# -ne 1 ]; then
         return 1
@@ -38,28 +38,9 @@ libgui_queuebuf_offset() {
 
     for mangled in $LIBGUI_QUEUEBUF_SYMBOLS; do
         if libgui_find_queuebuf_symbol "$file" "$mangled"; then
-            printf "0x%x\n" "$LIBGUI_QUEUEBUF_OFFSET"
+            printf "%s\n" "$LIBGUI_QUEUEBUF_OFFSET"
             return 0
         fi
     done
     return 1
-}
-
-libgui_queuebuf_cmdline() {
-    ui_print " " "Analyzing libgui.so for Surface::queueBuffer...";
-
-    if [ ! -f /system/lib64/libgui.so ]; then
-        patch_cmdline "queuebuf_addr" "queuebuf_addr=0";
-        return 0;
-    fi
-
-    local offset
-    offset=$(libgui_queuebuf_offset /system/lib64/libgui.so 2>/dev/null)
-    if [ $? -eq 0 ] && [ -n "$offset" ]; then
-        ui_print " " "queueBuffer offset: $offset";
-        patch_cmdline "queuebuf_addr" "queuebuf_addr=$offset";
-    else
-        ui_print " " "Failed to analyze libgui.so, disabling queuebuf_mon";
-        patch_cmdline "queuebuf_addr" "queuebuf_addr=0";
-    fi
 }
