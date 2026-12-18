@@ -5,6 +5,7 @@
 # function that prints progress and patches the kernel command line.
 
 . "$AKHOME/tools/libscan/common.sh"
+. "$AKHOME/tools/libscan/cmdline.sh"
 . "$AKHOME/tools/libscan/libgui.sh"
 . "$AKHOME/tools/libscan/libinputflinger.sh"
 . "$AKHOME/tools/libscan/frame_mon.sh"

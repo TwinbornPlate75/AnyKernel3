@@ -32,6 +32,9 @@ split_boot;
 # reserve pages for LZ4 decompression; 32 is friendlier to low-memory devices
 patch_cmdline "erofs.reserved_pages" "erofs.reserved_pages=32";
 
+# drop obsolete cmdline entries left in boot by older releases
+remove_cmdline "hwui_inject1" "hwui_inject2" "queuebuf_addr" "focus_cfg" "kasan_multi_shot";
+
 # resolve target-library parameters for the kernel monitors
 frame_mon_cmdline;
 
