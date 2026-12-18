@@ -15,9 +15,7 @@ frame_mon_cmdline() {
 
     ui_print " " "Analyzing libgui.so for Surface::queueBuffer...";
     queuebuf_addr=$(libgui_queuebuf_offset /system/lib64/libgui.so 2>/dev/null)
-    if [ $? -eq 0 ] && [ -n "$queuebuf_addr" ]; then
-        ui_print " " "queueBuffer offset: $queuebuf_addr";
-    else
+    if [ $? -ne 0 ] || [ -z "$queuebuf_addr" ]; then
         queuebuf_addr=0;
         ui_print " " "Failed to analyze libgui.so, disabling frame-time monitoring";
     fi
