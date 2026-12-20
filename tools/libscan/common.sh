@@ -30,15 +30,16 @@ libscan_text_info() {
 }
 
 # Prints "<st_value> <st_size>" for the first defined FUNC whose name contains
-# the given substring.  Matching by substring keeps this usable across mangled
-# name/ABI changes.
+# the given substring(s).  Matching by substring keeps this usable across
+# mangled name/ABI changes.
 libscan_symbol_info() {
     local file="$1"
     local pattern="$2"
+    local pattern2="${3:-}"
 
     readelf -Ws "$file" 2>/dev/null | \
-        awk -v p="$pattern" \
-            '$4=="FUNC" && $7!="UND" && index($8,p) {print $2, $3; exit}'
+        awk -v p="$pattern" -v q="$pattern2" \
+            '$4=="FUNC" && $7!="UND" && index($8,p) && (q=="" || index($8,q)) {print $2, $3; exit}'
 }
 
 # Prints the file offset of a symbol VA, using the cached .text mapping.
