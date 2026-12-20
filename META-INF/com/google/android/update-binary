@@ -72,8 +72,11 @@ mount_apex() {
         unzip -qo $apex apex_payload.img -d /apex;
         mv -f /apex/original_apex $dest.apex 2>/dev/null;
         mv -f /apex/apex_payload.img $dest.img;
-        mount -t ext4 -o ro,noatime $dest.img $dest 2>/dev/null && echo "$dest (direct)" >&2;
-        if [ $? != 0 ]; then
+        mount -t ext4 -o ro,noatime $dest.img $dest 2>/dev/null || \
+          mount -t erofs -o ro,noatime $dest.img $dest 2>/dev/null;
+        if [ $? == 0 ]; then
+          echo "$dest (direct)" >&2;
+        else
           while [ $num -lt 64 ]; do
             loop=/dev/block/loop$num;
             [ -e $loop ] || mknod $loop b 7 $((num * minorx));
@@ -81,8 +84,11 @@ mount_apex() {
             num=$((num + 1));
             losetup $loop | grep -q $dest.img && break;
           done;
-          mount -t ext4 -o ro,loop,noatime $loop $dest && echo "$dest (loop)" >&2;
-          if [ $? != 0 ]; then
+          mount -t ext4 -o ro,loop,noatime $loop $dest 2>/dev/null || \
+            mount -t erofs -o ro,loop,noatime $loop $dest 2>/dev/null;
+          if [ $? == 0 ]; then
+            echo "$dest (loop)" >&2;
+          else
             losetup -d $loop 2>/dev/null;
             if [ $num -eq 64 -a $(losetup -f) == "/dev/block/loop0" ]; then
               echo "Aborting apex mounts due to broken environment..." >&2;
